@@ -103,12 +103,12 @@ function drawLayer(comp, L, t) {
 }
 function matteClip(comp, M, t) { ctx.save(); applyTransform(M, t); const p = shapePath(comp, M, t); ctx.restore(); return { p, M }; }
 // кадр композиции: bg — картинка-подложка (превью) или null (кадр с прозрачностью)
-window.drawFrame = function (ci, t, bg) {
+window.drawFrame = function (ci, t, bg, withOff) {
   const comp = S.comps[ci];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S.w, S.h);
   if (bg) ctx.drawImage(bg, 0, 0, S.w, S.h);
   for (let i = comp.layers.length - 1; i >= 0; i--) {
-    const L = comp.layers[i]; if (L.type === 'placeholder' || L.matte) continue;
+    const L = comp.layers[i]; if (L.type === 'placeholder' || L.matte || (L.off && !withOff)) continue;
     const M = i > 0 && comp.layers[i - 1].matte ? comp.layers[i - 1] : null;
     ctx.save();
     if (M) { ctx.save(); applyTransform(M, t); const p = shapePath(comp, M, t); ctx.clip(p); ctx.setTransform(1, 0, 0, 1, 0, 0); drawLayerClipped(comp, L, t); ctx.restore(); }

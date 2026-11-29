@@ -5,6 +5,7 @@
 // Ширина в процентах (fit) — подгонка под ширину текста: (fit.dx + ширина текста + fit.pad) × значение / 100.
 // Текст: позиция — начало базовой линии; tw — интервал печати по буквам, twOut — интервал стирания.
 // matte: true — слой служит альфа-маской для слоя прямо под ним (сам не виден).
+// off: true — слой есть в композиции, но выключен (затемнение промо: титры без фона, затемнение — по желанию).
 
 const C = { ink: '#080A0F', navy: '#111722', cyan: '#00D9FF', violet: '#7A35FF', fg: '#E6EEF8', mute: '#93A6C2', sub: '#B4C2D6', line: '#C8D7EB', plate: '#0A0F18', white: '#FFFFFF' };
 export const EASE = { out: [0.22, 0.88, 0.25, 1], in: [0.6, 0, 0.8, 0.15], inout: [0.5, 0, 0.5, 1] };
@@ -63,7 +64,6 @@ const rect = (name, o) => ({ name, type: 'shape', prim: 'rect', ax: .5, ay: .5, 
 const ell = (name, o) => ({ name, type: 'shape', prim: 'ellipse', ...o });
 const text = (name, s, o) => ({ name, type: 'text', text: s, just: 'l', track: 0, ...o });
 const matte = (name, x, y, w, h, o = {}) => rect(name, { x, y, w, h, ax: 0, ay: 0, fill: C.white, matte: true, ...o });
-const PLACE = { name: 'Кадр передачи — замените своим', type: 'placeholder' };
 
 // ---------- 1. Экранный логотип ----------
 function compLogo(L) {
@@ -85,7 +85,6 @@ function compLogo(L) {
       rect('Блик', { x: K([2.8, X - 130, 'inout'], [3.6, X + 130, 'hold']), y: Y, w: 24, h: 110, rot: 22, fill: C.white, fillOp: 60, blend: 'add', blur: 8 }),
       rect('Знак Е', { prim: 'logo', s, x: X, y: Y, fill: C.cyan, op: K([0.72, 0, 'out'], [1.05, 100, 'hold'], [6.85, 100, 'in'], [7.1, 0, 'hold']), glow: { r: 14, k: .7 } }),
       { name: 'Знак Е · пиксели', type: 'shape', prim: 'cells', x: X, y: Y, size: cell - 1.2, fill: C.cyan, cells: cellKeys, glow: { r: 10, k: .6 } },
-      PLACE,
     ],
   };
 }
@@ -103,7 +102,6 @@ function compAge(label) {
       ell('Кольцо · свет', { x: X, y: Y, w: D, h: D, stroke: C.cyan, sw: 3.5, trim: K([0.1, 0, 'out'], [0.75, 100, 'hold'], [5.2, 100, 'in'], [5.55, 0, 'hold']), trimOff: 0, glow: { r: 12, k: .8 } }),
       ell('Кольцо', { x: X, y: Y, w: D, h: D, stroke: C.line, sw: 1.5, strokeOp: 35, op: fadeIO(0, .3, 5.45, 5.75) }),
       ell('Подложка', { x: X, y: Y, w: D - 4, h: D - 4, fill: C.plate, fillOp: 82, sx: K([0, 62, 'out'], [0.42, 100, 'hold'], [5.5, 100, 'in'], [5.85, 62, 'hold']), sy: K([0, 62, 'out'], [0.42, 100, 'hold'], [5.5, 100, 'in'], [5.85, 62, 'hold']), op: fadeIO(0, .3, 5.55, 5.85) }),
-      PLACE,
     ],
   };
 }
@@ -142,7 +140,6 @@ function compNow() {
       ell('Эфир: точка', { x: 127, y: Y + 40, w: 12, h: 12, fill: C.cyan, sx: K([0.45, 0, 'out'], [0.62, 100, 'hold'], [OUT, 100, 'in'], [OUT + .12, 0, 'hold']), sy: K([0.45, 0, 'out'], [0.62, 100, 'hold'], [OUT, 100, 'in'], [OUT + .12, 0, 'hold']), glow: { r: 10, k: .8 } }),
       rect('Свет', { x: X, y: Y, ax: 0, w: K([0, 0, 'out'], [0.45, W, 'hold'], [OUT + .4, W, 'in'], [OUT + .75, 0, 'hold']), h: 3, fill: C.cyan, glow: { r: 14, k: .8 } }),
       rect('Плашка', { x: X, y: Y, ax: 0, ay: 0, w: W, h: K([0.15, 0, 'out'], [0.6, H, 'hold'], [OUT + .25, H, 'in'], [OUT + .55, 0, 'hold']), r: 6, fill: C.plate, fillOp: 88, stroke: C.cyan, sw: 1, strokeOp: 30 }),
-      PLACE,
     ],
   };
 }
@@ -174,7 +171,6 @@ function compLower(L) {
       rect('Метка', { x: 96, y: TY, ax: 0, ay: 0, w: K([0.3, 0, 'out'], [0.62, 228, 'hold'], [OUT + .2, 228, 'in'], [OUT + .45, 0, 'hold']), h: TH, fill: C.cyan }),
       rect('Строка: свет', { x: 0, y: TY, ax: 0, w: K([0, 0, 'out'], [0.45, 1920, 'hold'], [OUT + .45, 1920, 'in'], [OUT + .8, 0, 'hold']), h: 2, fill: C.cyan, glow: { r: 12, k: .7 } }),
       rect('Строка: подложка', { x: 0, y: TY, ax: 0, ay: 0, w: 1920, h: K([0.1, 0, 'out'], [0.5, TH, 'hold'], [OUT + .3, TH, 'in'], [OUT + .65, 0, 'hold']), fill: C.ink, fillOp: 90 }),
-      PLACE,
     ],
   };
 }
@@ -198,7 +194,7 @@ function compPromo(L) {
   });
   return {
     id: 'promo', name: '05 Промо: сегодня в эфире', dur: 10,
-    note: 'Промо «Далее»: левая часть кадра затемняется, заголовок выезжает из-под края, световая черта под ним; три пункта программы появляются по очереди — время печатается, линия прочерчивается, название выезжает, ниже анонс. В углу — экранный логотип.',
+    note: 'Промо «Далее»: заголовок выезжает из-под края, световая черта под ним; три пункта программы появляются по очереди — время печатается, линия прочерчивается, название выезжает, ниже анонс. В углу — экранный логотип. Слой «Затемнение (по желанию)» выключен: включите его, если текст плохо читается на светлом кадре.',
     markers: [[0, 'Появление'], [1.0, 'Пункт 1'], [1.38, 'Пункт 2'], [1.76, 'Пункт 3'], [OUT, 'Уход']],
     layers: [
       text('Логотип: ТВ', 'ТВ', { font: 'mono', size: 22, color: C.fg, track: 60, x: 1762, y: 134, op: fadeIO(.35, .7, OUT + .35, OUT + .65) }),
@@ -208,8 +204,7 @@ function compPromo(L) {
       matte('Окно: заголовок', 140, 238, 1500, 80),
       text('Заголовок', 'Сегодня в эфире', { font: 'title', size: 60, color: C.fg, x: 150, y: K([0.2, 304 + 80, 'out'], [0.68, 304, 'hold'], [OUT + .2, 304, 'in'], [OUT + .5, 304 + 80, 'hold']) }),
       text('Подзаголовок', 'Е ТВ · ИГРОВОЙ КАНАЛ', { font: 'mono', size: 20, color: C.cyan, track: 200, x: 152, y: 214, tw: [0.15, 0.55], twOut: [OUT + .25, OUT + .4] }),
-      { name: 'Затемнение', type: 'solid', color: C.ink, mask: [-700, -700, 1120, 1780], feather: 560, op: fadeIO(0, .5, OUT + .5, OUT + .95, 88) },
-      PLACE,
+      { name: 'Затемнение (по желанию)', type: 'solid', color: C.ink, mask: [-700, -700, 1120, 1780], feather: 560, op: fadeIO(0, .5, OUT + .5, OUT + .95, 88), off: true },
     ],
   };
 }

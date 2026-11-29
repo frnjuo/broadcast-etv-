@@ -231,6 +231,7 @@
         if (L.type != "placeholder" && L.type != "solid") transform(lay, L);
         else if (L.op !== undefined) setProp(lay.property("ADBE Transform Group").property("ADBE Opacity"), L.op, L.name + ": непрозрачность");
         effects(lay, L);
+        if (L.off) lay.enabled = false;   // слой по желанию: есть в композиции, выключен
       } catch (e) { err(C.name + " / " + L.name, e); }
     }
     // альфа-маски: слой-маска стоит прямо над слоем, который он открывает

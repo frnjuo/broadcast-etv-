@@ -7,12 +7,14 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   p.on('pageerror', e => console.log('PAGEERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
   await p.goto('file://' + path.join(__dirname, 'preview.html')); await p.evaluate(() => window.ready);
   const comps = await p.evaluate(() => window.SPEC.comps.map((c, i) => ({ i, id: c.id, dur: c.dur })));
+  // VARIANT=off — с выключенными слоями «по желанию» (промо с затемнением), кадры в <id>_vkl
+  const withOff = process.env.VARIANT === 'off';
   for (const c of comps) {
     if (only && !only.includes(c.id)) continue;
-    const dir = path.join(root, 'build', 'frames', c.id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(root, 'build', 'frames', c.id + (withOff ? '_vkl' : '')); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const n = Math.round(c.dur * 30);
     for (let f = 0; f < n; f++) {
-      const b64 = await p.evaluate(([i, t]) => { window.drawFrame(i, t, null); return document.getElementById('c').toDataURL('image/png').split(',')[1]; }, [c.i, f / 30]);
+      const b64 = await p.evaluate(([i, t, w]) => { window.drawFrame(i, t, null, w); return document.getElementById('c').toDataURL('image/png').split(',')[1]; }, [c.i, f / 30, withOff]);
       fs.writeFileSync(path.join(dir, String(f).padStart(4, '0') + '.png'), Buffer.from(b64, 'base64'));
     }
     console.log('done', c.id, n);
