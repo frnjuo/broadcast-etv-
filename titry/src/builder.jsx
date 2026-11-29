@@ -257,6 +257,18 @@
     for (k = 0; k < SPEC.comps.length; k++) {
       try { comps.push(buildComp(folder, SPEC.comps[k])); } catch (e) { err(SPEC.comps[k].name, e); }
     }
+    // все титры подряд: композиции титров слоями, каждая начинается после конца предыдущей
+    if (SPEC.sequence) {
+      try {
+        var Q = SPEC.sequence, total = 0, j, m, it, starts = [];
+        for (j = 0; j < Q.ids.length; j++) for (m = 0; m < SPEC.comps.length; m++) if (SPEC.comps[m].id == Q.ids[j] && comps[m]) { starts.push([comps[m], total]); total += comps[m].duration + Q.gap; }
+        var seq = app.project.items.addComp(Q.name, W, H, 1, Math.max(1, total - Q.gap), FPS);
+        seq.parentFolder = folder; seq.bgColor = hex(SPEC.colors.ink);
+        for (j = starts.length - 1; j >= 0; j--) { it = seq.layers.add(starts[j][0]); it.startTime = starts[j][1]; }
+        try { for (j = 0; j < starts.length; j++) seq.markerProperty.setValueAtTime(starts[j][1], new MarkerValue(starts[j][0].name)); } catch (e6) { }
+        comps.push(seq);
+      } catch (e7) { err(SPEC.sequence.name, e7); }
+    }
     try { if (comps.length) comps[comps.length - 1].openInViewer(); } catch (e5) { }
     msg = SPEC.str.done.replace("%n", String(comps.length));
     if (missingFonts.length) msg += "\n\n" + SPEC.str.fontMiss + "\n" + missingFonts.join("\n");

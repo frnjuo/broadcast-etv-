@@ -88,7 +88,7 @@ class Layer {
 }
 class Comp {
   constructor(name, w, h, pa, dur, fps) { this.name = name; this.width = w; this.height = h; this.duration = dur; this.frameRate = fps; this.list = []; stats.comps++; const self = this;
-    this.layers = { addShape: () => self.add(new Layer(self, 'shape', 'Shape Layer')), addText: s => self.add(new Layer(self, 'text', s)), addSolid: (c, n, w, h, pa, d) => { if (c.length !== 3) fail('цвет плашки'); if (w !== 1920 || h !== 1080) fail('размер плашки'); return self.add(new Layer(self, 'solid', n)); } };
+    this.layers = { add: item => { if (!(item instanceof Comp)) fail('layers.add: не композиция'); const l = self.add(new Layer(self, 'precomp', item.name)); l.source = item; l.startTime = 0; return l; }, addShape: () => self.add(new Layer(self, 'shape', 'Shape Layer')), addText: s => self.add(new Layer(self, 'text', s)), addSolid: (c, n, w, h, pa, d) => { if (c.length !== 3) fail('цвет плашки'); if (w !== 1920 || h !== 1080) fail('размер плашки'); return self.add(new Layer(self, 'solid', n)); } };
     this.markerProperty = new Prop('ADBE Marker', T.CUSTOM, null, this); this.markerProperty.check = () => { };
   }
   add(l) { this.list.unshift(l); return l; }
@@ -121,6 +121,8 @@ for (const c of ctx.__comps) for (const L of c.list) {
   } } };
   for (const k of Object.values(L.kids)) walk(k);
 }
+const seq = ctx.__comps.find(c => c.list.some(l => l.kind === 'precomp'));
+if (seq) console.log('sequence', seq.name, seq.duration.toFixed(2) + ' s', seq.list.map(l => `${l.name}@${l.startTime.toFixed(2)}`).join(', '));
 console.log(JSON.stringify(stats));
 console.log('ALERT:\n' + alertMsg);
 if (problems.length) { console.log('ПРОБЛЕМЫ:\n' + problems.join('\n')); process.exit(1); }

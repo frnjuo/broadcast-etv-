@@ -223,5 +223,7 @@ export function buildSpec() {
       fontMiss: 'Не найдены шрифты (установите их из папки fonts и запустите скрипт ещё раз):',
     },
     comps: [compLogo(L), compAge('18+'), compAge('16+'), compAge('12+'), compAge('6+'), compAge('0+'), compNow(), compLower(L), compPromo(L)],
+    // все титры одной композицией, друг за другом (маркер возраста — 18+, остальные варианты отличаются только цифрами)
+    sequence: { name: '00 Все титры подряд', gap: 10 / 30, ids: ['logo', 'age18', 'now', 'lower', 'promo'] },
   };
 }
