@@ -24,7 +24,7 @@ enc.render.resolution_x, enc.render.resolution_y, enc.render.resolution_percenta
 enc.render.fps = sc.render.fps; enc.frame_start = 1; enc.frame_end = sc.frame_end - sc.frame_start + 1
 se = enc.sequence_editor_create()
 files = sorted(f for f in os.listdir(fdir) if f.endswith('.png'))
-strips = getattr(se, 'strips', None) or se.sequences
+strips = se.strips if hasattr(se, 'strips') else se.sequences   # Blender 5: strips (пустая коллекция ложна — не через `or`)
 st = strips.new_image('кадры', os.path.join(fdir, files[0]), 1, 1)
 for f in files[1:]: st.elements.append(f)
 st.frame_final_end = len(files) + 1
