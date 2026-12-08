@@ -215,14 +215,27 @@ def purple_to_cyan_image(im, gain=1.0, rows=512, hue=207):
         changed += int((wt > .5).sum())
     if changed:
         im.pixels.foreach_set(px.ravel()); im.update()
-        # упаковать именно изменённые пиксели: картинка пишется во временный PNG и упаковывается из него
-        import tempfile, os
-        tmp = os.path.join(tempfile.gettempdir(), f'etv_{abs(hash(im.name))}.png')
-        im.filepath_raw = tmp; im.file_format = 'PNG'; im.save()
-        if im.packed_file: im.unpack(method='REMOVE')   # старые упакованные данные — прочь, картинка теперь ссылается на новый PNG
-        im.pack()
-        os.remove(tmp)
+        repack_image(im)
     return changed
+
+
+def repack_image(im):
+    """Упаковать именно изменённые пиксели: картинка пишется во временный PNG и упаковывается из него."""
+    import tempfile, os
+    tmp = os.path.join(tempfile.gettempdir(), f'etv_{abs(hash(im.name))}.png')
+    im.filepath_raw = tmp; im.file_format = 'PNG'; im.save()
+    if im.packed_file: im.unpack(method='REMOVE')   # старые упакованные данные — прочь, картинка теперь ссылается на новый PNG
+    im.pack()
+    os.remove(tmp)
+
+
+def clear_image_rect(name, x0, x1, row0, row1):
+    """Стереть прямоугольник картинки (сделать прозрачным): столбцы x0..x1, строки row0..row1 в порядке Blender (снизу вверх)."""
+    im = bpy.data.images[name]; w, h = im.size; c = im.channels
+    px = np.empty(w * h * c, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, c)
+    px[row0:row1, x0:x1, 3] = 0.0
+    im.pixels.foreach_set(px.ravel()); im.update()
+    repack_image(im)
 
 
 def purple_to_cyan_images(gains=None, skip=(), log=print):

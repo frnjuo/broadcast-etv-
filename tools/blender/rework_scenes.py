@@ -3,14 +3,17 @@
 #   blender -b blender/ETV_scene_ident.blend   -P tools/blender/rework_scenes.py -- ident   <out.blend>
 #   blender -b blender/ETV_scene_verdict.blend -P tools/blender/rework_scenes.py -- verdict <out.blend>
 #   blender -b blender/ETV_scene_gadget.blend  -P tools/blender/rework_scenes.py -- gadget  <out.blend>
-# Аниматики (только камера — тот же монтаж, что в полных сценах): те же команды по ETV_animatic_*.blend с флагом --camera-only.
+# Флаги: --look-only — только свет, цвет, фон и наполнение, движение камеры версии 22 сохраняется (так собраны сцены версии 23);
+#        --camera-only — только новый монтаж камеры (вариант со склейками планов, в версии 23 не используется).
 # Запускать на исходных файлах версии 22: сценарий не рассчитан на повторный прогон по уже доработанному файлу.
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import etv_rework as R
 
 args = sys.argv[sys.argv.index('--') + 1:]
-CAMERA_ONLY = '--camera-only' in args; args = [a for a in args if a != '--camera-only']
+CAMERA_ONLY = '--camera-only' in args
+LOOK_ONLY = '--look-only' in args
+args = [a for a in args if a not in ('--camera-only', '--look-only')]
 which, out = args[0], args[1] if len(args) > 1 else bpy.data.filepath
 sc = bpy.context.scene
 if sc.name.startswith('Графика'): sc = bpy.data.scenes[0]
@@ -58,6 +61,8 @@ def verdict_look():
     common_colour()
     # оттиск: циановая краска чуть темнее, чтобы читалась на бумаге; кожаная подложка (тёмно-синяя) не трогается
     R.purple_to_cyan_images({'Image_4': .62}, skip=('Image_1', 'Image_2'))
+    # надпись на штемпельной подушке «… · ФИОЛЕТОВАЯ» → остаётся «ШТЕМПЕЛЬНАЯ ПОДУШКА» (линейка и точки справа не трогаются)
+    R.clear_image_rect('Image_41', 365, 1024, 0, 57)
     R.top_softbox(sc, (0.0, 2.0, 22.0), (0.0, 2.0, 0.0), energy=4200)
     R.world_light(1.0)
     R.fog(sc, 34.0, 40.0)
@@ -113,6 +118,6 @@ def gadget_camera():
 STEPS = {'ident': (ident_look, ident_camera), 'verdict': (verdict_look, verdict_camera), 'gadget': (gadget_look, gadget_camera)}
 look, camera = STEPS[which]
 if not CAMERA_ONLY: look()
-camera()
+if not LOOK_ONLY: camera()
 bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
 print('SAVED', out)
