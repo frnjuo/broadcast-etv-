@@ -229,6 +229,30 @@ def repack_image(im):
     os.remove(tmp)
 
 
+def glow_follow(mat_name, src_mat, src_path, color, gain, halo=None):
+    """Собственное свечение предмета по той же кривой, что у спрайта-ореола (ключи копируются с множителем gain).
+    Так знак остаётся чётким: светится сама форма, а спрайт с размытой картинкой работает только ореолом (halo — множитель его силы)."""
+    m = bpy.data.materials[mat_name]
+    bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bsdf.inputs['Emission Color'].default_value = (*color, 1.0)
+    sm = bpy.data.materials[src_mat]
+    src = fcurve(sm.node_tree, src_path)
+    inp = bsdf.inputs['Emission Strength']
+    path = inp.path_from_id('default_value')
+    for kp in src.keyframe_points:
+        inp.default_value = kp.co.y * gain
+        m.node_tree.keyframe_insert(path, frame=kp.co.x)
+    dst = fcurve(m.node_tree, path)
+    for a, b in zip(src.keyframe_points, dst.keyframe_points):
+        b.interpolation = a.interpolation
+        b.handle_left_type, b.handle_right_type = a.handle_left_type, a.handle_right_type
+        b.handle_left = (a.handle_left.x, a.handle_left.y * gain); b.handle_right = (a.handle_right.x, a.handle_right.y * gain)
+    dst.update()
+    if halo is not None:
+        em = next(n for n in sm.node_tree.nodes if n.type == 'EMISSION')
+        em.inputs['Strength'].default_value *= halo
+
+
 def clear_image_rect(name, x0, x1, row0, row1):
     """Стереть прямоугольник картинки (сделать прозрачным): столбцы x0..x1, строки row0..row1 в порядке Blender (снизу вверх)."""
     im = bpy.data.images[name]; w, h = im.size; c = im.channels
